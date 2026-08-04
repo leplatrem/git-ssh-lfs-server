@@ -27,4 +27,12 @@ case "$repo" in
         ;;
 esac
 
-exec "$command" "/mnt/repos/$repo" "$@"
+# git's enter_repo() accepts "name" for a bare "name.git", but git-lfs-transfer
+# stats the path literally and fails. Resolve the suffix here so a remote URL
+# without ".git" works for both.
+path=/mnt/repos/$repo
+if [ ! -d "$path" ] && [ -d "$path.git" ]; then
+    path=$path.git
+fi
+
+exec "$command" "$path" "$@"
