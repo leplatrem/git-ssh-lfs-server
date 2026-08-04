@@ -8,13 +8,19 @@ AuthorizedKeysFile /etc/ssh/authorized_keys/authorized_keys
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitEmptyPasswords no
-UsePAM no
 
 # Secret mounts are not owned by the running user, which StrictModes rejects.
 StrictModes no
 
 # Everyone logs in as "git". sshd runs rootless, so it could not switch users anyway.
 AllowUsers git
+
+# git-lfs multiplexes one session per concurrent transfer over a single SSH
+# connection, so this must be at least the client's lfs.concurrenttransfers
+# (git-lfs defaults to 8). Sessions beyond the limit are refused with
+# "no more sessions" in the log; git-lfs retries them, so transfers still
+# succeed, just more slowly. Each session is one git-lfs-transfer process.
+MaxSessions 64
 
 # Allowlist git commands ourselves rather than using git-shell, whose permitted
 # command list is fixed and excludes git-lfs-transfer.
