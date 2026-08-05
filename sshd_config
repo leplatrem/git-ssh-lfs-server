@@ -19,8 +19,16 @@ AllowUsers git
 # connection, so this must be at least the client's lfs.concurrenttransfers
 # (git-lfs defaults to 8). Sessions beyond the limit are refused with
 # "no more sessions" in the log; git-lfs retries them, so transfers still
-# succeed, just more slowly. Each session is one git-lfs-transfer process.
+# succeed, just more slowly. Each session is one git-lfs-transfer process at
+# roughly 6-8 MB, so lower this if the container is memory-constrained.
 MaxSessions 64
+
+# git-lfs multiplexes every transfer over one master connection that itself goes
+# idle once the workers take over. Without keepalives a NAT, firewall or load
+# balancer idle timeout reaps it mid-transfer and every worker then fails with
+# "pure SSH connection unavailable (#0)". This also keeps that state alive.
+ClientAliveInterval 30
+ClientAliveCountMax 6
 
 # Allowlist git commands ourselves rather than using git-shell, whose permitted
 # command list is fixed and excludes git-lfs-transfer.
